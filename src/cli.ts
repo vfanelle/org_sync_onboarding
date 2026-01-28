@@ -6,8 +6,9 @@ import * as readline from "readline";
 import { createDailyPlannerAgent, createSyncAgent } from "./agent.js";
 
 // Handle Arcade OAuth flow when services need authorization
+// Arcade returns auth URLs on auth.arcade.com or api.arcade.dev domains
 function checkForAuthUrls(text: string): string[] {
-  const urlPattern = /https:\/\/(?:github\.com\/login\/oauth|accounts\.google\.com|linear\.app)[^\s)]+/g;
+  const urlPattern = /https:\/\/(?:auth\.arcade\.com|api\.arcade(?:-ai)?\.(?:com|dev)\/v\d+\/auth)[^\s)"]+/g;
   return text.match(urlPattern) || [];
 }
 
