@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+  }
+
+  body {
+    @apply bg-gradient-to-br from-arcade-pink-50 via-white to-arcade-purple-50;
+    @apply text-foreground;
+    @apply min-h-screen;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/80 backdrop-blur-xl border border-white/20 shadow-xl;
+  }
+
+  .glass-pink {
+    @apply bg-arcade-pink-50/80 backdrop-blur-xl border border-arcade-pink-200/50 shadow-lg shadow-arcade-pink-200/20;
+  }
+
+  .glass-purple {
+    @apply bg-arcade-purple-50/80 backdrop-blur-xl border border-arcade-purple-200/50 shadow-lg shadow-arcade-purple-200/20;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-arcade;
+  }
+
+  .hover-lift {
+    @apply transition-all duration-200 hover:-translate-y-1 hover:shadow-xl;
+  }
+
+  .shimmer-effect {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 42, 173, 0.2) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+}

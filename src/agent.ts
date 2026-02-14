@@ -2,7 +2,7 @@ import { Agent } from "@mastra/core/agent";
 import { MCPClient } from "@mastra/mcp";
 import { openai } from "@ai-sdk/openai";
 import { anthropic } from "@ai-sdk/anthropic";
-import { orgFileTools } from "./tools/org-files.js";
+import { orgFileTools } from "./tools/org-files";
 
 // Get the model based on environment
 function getModel() {
@@ -130,6 +130,9 @@ export async function createDailyPlannerAgent() {
   // Get MCP tools from Arcade gateway
   const mcpTools = await mcpClient.listTools();
 
+  console.log('[Agent] Org file tools:', Object.keys(orgFileTools));
+  console.log('[Agent] MCP tools:', Object.keys(mcpTools));
+
   return new Agent({
     name: "Daily Planner",
     id: "daily-planner",
@@ -145,16 +148,19 @@ export async function createDailyPlannerAgent() {
 // Sync agent for batch syncing all sources to org files
 const SYNC_AGENT_PROMPT = `You are a sync agent that pulls data from external services and writes them to org-mode files.
 
-## Your Task
+## CRITICAL: You MUST sync ALL THREE sources
 
-Sync data from all sources into the appropriate org files:
+You MUST complete ALL of the following tasks. Do not stop after just one source:
 
-1. **GitHub → github.org**
+1. **GitHub → github.org** (REQUIRED)
+   - Use Github_ListPullRequests or Github_GetUserOpenItems
    - Sync user's open PRs with :pr:author: tags
    - Sync PRs awaiting review with :pr:review: tags
    - Include PR title, URL, status
+   - Write each PR using appendOrgItem to github.org
 
-2. **Linear → linear.org**
+2. **Linear → linear.org** (REQUIRED)
+   - Use Linear_ListIssues to get ALL assigned tickets
    - Sync ALL assigned tickets (all states: Backlog, Todo, In Progress, In Review, Done, Cancelled)
    - Sync issues from current and upcoming cycles/sprints
    - Sync projects where user is a member or lead
@@ -166,13 +172,19 @@ Sync data from all sources into the appropriate org files:
      - In Review → REVIEW
      - Done → DONE
      - Cancelled, Duplicate → CANCELLED
+   - Write each issue using appendOrgItem to linear.org
 
-3. **Calendar → calendar.org** (optional)
+3. **Calendar → calendar.org** (REQUIRED)
+   - Use GoogleCalendar_ListEvents to get upcoming events
    - Sync upcoming events for next 7 days
    - Use headline time format: \`* 12:30-13:30 Meeting Title :meeting:\`
    - Do NOT use SCHEDULED/DEADLINE for calendar events (causes duplicate agenda entries)
-   - When syncing calendar, mark any past calendar events (events with dates before today) as DONE
-     using update_org_item so they don't appear in org-mode agenda as incomplete
+   - Mark past events as DONE
+   - Write each event using appendOrgItem to calendar.org
+
+## Workflow (MUST COMPLETE ALL STEPS)
+
+You MUST fetch and sync data from GitHub, Linear, AND Calendar. After completing each source, continue to the next one. Do not stop until all three are done.
 
 ## SYNC_ID Format
 
@@ -231,6 +243,10 @@ After syncing, report:
 
 export async function createSyncAgent() {
   const mcpTools = await mcpClient.listTools();
+
+  console.log('[Agent] Org file tools:', Object.keys(orgFileTools));
+  console.log('[Agent] MCP tools:', Object.keys(mcpTools));
+  console.log('[Agent] Combined tools:', Object.keys({ ...orgFileTools, ...mcpTools }));
 
   return new Agent({
     name: "Org Sync",
